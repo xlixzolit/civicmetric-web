@@ -1,0 +1,19 @@
+# CivicMetric
+
+> Open-source anti-corruption & public-finance statistical audit toolkit (Python CLI, MCP Server for AI Agents, and 100% client-side Web Calculator).
+
+CivicMetric provides transparent, reproducible econometric and forensic checks for public budgets and procurement data — especially Indonesian open-government datasets (APBN Kemenkeu, APBD DJPK, LPSE/SIRUP, BPS, e-LHKPN, LKPP Blacklist, and Supreme Court verdicts) as well as international OCDS data.
+
+## Key Resources
+- Live Web Calculator (100% client-side, zero server/database): https://xlixzolit.github.io/civicmetric-web/
+- Core Python Library, CLI & MCP Server: https://github.com/xlixzolit/civicmetric
+- PyPI Package (`pip install civicmetric`): https://pypi.org/project/civicmetric/
+- Empirical Case Study (38 Indonesian Provinces APBD 2023-2024): https://github.com/xlixzolit/indonesia-apbd-audit
+- Legal Scope & Responsible Use: https://github.com/xlixzolit/civicmetric/blob/main/LEGAL.md
+
+## Capabilities
+- Statistical fiscal auditing: Benford's Law (D1 & D2), last-two-digits rounding, MAD/IQR outliers, vendor HHI concentration (with 3T thin-market calibration), Q4 spending spikes, and Perpres PBJ threshold bunching (Rp100M / Rp200M).
+- Procurement collusion & pricing: Bid-Rotation Cartel Detector and Unit-Price Reference Benchmark.
+- Ex-ante corruption prevention (`civicmetric screen`): Pre-tender RUP/SIRUP risk gate (`HOLD`/`REVIEW`/`PASS`) and pre-appointment conflict-of-interest & technocracy screening.
+- AI Agent Integration (MCP): Zero-dependency Model Context Protocol server (`civicmetric-mcp`) exposing audit and screening tools over stdio JSON-RPC 2.0.
+- Privacy & legal posture: Offline/client-side screening tool only (not legal proof of wrongdoing; zero hosted personal database).

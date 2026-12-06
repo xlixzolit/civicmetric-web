@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xlixzolit.github.io/civicmetric-web/sitemap.xml

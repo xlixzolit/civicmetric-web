@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicMetric — Kalkulator Audit Anti-Korupsi &amp; Data Anggaran Publik</title>
+  <meta name="description" content="Kalkulator statistik open-source 100% lokal di browser untuk audit anggaran publik (APBN, APBD DJPK), pengadaan barang/jasa (LPSE/SIRUP), Hukum Benford, HHI vendor, Ex-Ante Gate, dan screening e-LHKPN. Tanpa server dan tanpa database." />
+  <meta name="keywords" content="anti korupsi, audit anggaran publik, kalkulator APBD, APBN Kemenkeu, LPSE SIRUP, Hukum Benford, civic tech Indonesia, open data, e-LHKPN, procurement audit, civicmetric" />
+  <link rel="canonical" href="https://xlixzolit.github.io/civicmetric-web/" />
+  <meta property="og:title" content="CivicMetric — Kalkulator Audit Anti-Korupsi & Data Anggaran Publik" />
+  <meta property="og:description" content="Alat audit statistik open-source 100% client-side untuk APBN, APBD DJPK, LPSE/SIRUP, Hukum Benford, dan screening e-LHKPN." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xlixzolit.github.io/civicmetric-web/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CivicMetric Web Calculator",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web Browser",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://xlixzolit.github.io/civicmetric-web/",
+    "codeRepository": "https://github.com/xlixzolit/civicmetric",
+    "description": "Open-source, 100% client-side anti-corruption statistical calculator for auditing Indonesian public budgets (APBN/APBD DJPK), procurement tenders (LPSE/SIRUP), Benford's Law, vendor HHI concentration, ex-ante tender screening, and e-LHKPN wealth disclosures.",
+    "inLanguage": ["id", "en"]
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <h1>CivicMetric</h1>
+        <p class="subtitle">Kalkulator statistik data anggaran &amp; pengadaan publik</p>
+      </div>
+      <nav class="mode-tabs" aria-label="Mode kalkulator">
+        <button class="tab-btn active" data-tab="fiscal" type="button">Anggaran &amp; Pengadaan</button>
+        <button class="tab-btn" data-tab="lhkpn" type="button">Screening Individu</button>
+        <button class="tab-btn" data-tab="legal" type="button">Batasan Hukum</button>
+      </nav>
+      <div class="privacy-pill" title="Seluruh perhitungan berjalan di browser Anda. Tidak ada data yang dikirim ke server.">
+        100% lokal di browser
+      </div>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <!-- Left Rail: Input & Controls -->
+    <aside class="rail" id="control-rail">
+      <section class="rail-block" id="fiscal-controls">
+        <h2>Muat berkas anggaran atau pengadaan</h2>
+        <p class="hint">
+          Mendukung berkas resmi DJPK APBD (<code>.xls</code> SpreadsheetML), APBN Kemenkeu (<code>.csv</code>/<code>.json</code>), serta LPSE/SIRUP (<code>.csv</code>/<code>.json</code>).
+        </p>
+
+        <label class="dropzone" id="fiscal-dropzone" for="fiscal-file">
+          <input type="file" id="fiscal-file" accept=".csv,.json,.xls,.xml" hidden />
+          <span class="dropzone-title">Pilih atau jatuhkan berkas di sini</span>
+          <span class="dropzone-sub">Berkas diproses langsung di memori browser</span>
+        </label>
+
+        <div class="action-row">
+          <button class="btn btn-primary" id="btn-demo-fiscal" type="button">Muat demo pengadaan fiktif</button>
+          <button class="btn btn-ghost" id="btn-clear-fiscal" type="button">Bersihkan</button>
+        </div>
+
+        <details class="format-help">
+          <summary>Kolom CSV yang dikenali otomatis</summary>
+          <p>
+            <code>tx_id</code> / <code>kode_paket</code>, <code>institution</code> / <code>satker</code> / <code>kementerian_lembaga</code>,
+            <code>category</code> / <code>jenis_belanja</code>, <code>amount</code> / <code>nilai_kontrak</code> / <code>realisasi</code>,
+            <code>hps</code> / <code>pagu</code>, <code>vendor_id</code> / <code>pemenang</code>,
+            <code>bidder_count</code> / <code>jumlah_peserta</code>, <code>submission_days</code> / <code>lama_pemasukan_hari</code>,
+            <code>month</code> / <code>bulan</code>.
+          </p>
+        </details>
+      </section>
+
+      <section class="rail-block hidden" id="lhkpn-controls">
+        <h2>Cek individu (manual lokal)</h2>
+        <p class="hint">
+          Isi data publik resmi (profil jabatan, e-LHKPN, Putusan MA) untuk menghitung Pre-Appointment Gate di browser Anda.
+        </p>
+
+        <form id="individual-form" class="mini-form">
+          <label>Nama / Kode subjek
+            <input type="text" id="ind-name" placeholder="Contoh: Kandidat Fiktif A" />
+          </label>
+          <label>Jabatan / Instansi
+            <input type="text" id="ind-role" placeholder="Contoh: Kepala Dinas PU" />
+          </label>
+          <div class="form-row-2">
+            <label>Bidang instansi
+              <input type="text" id="ind-domains" placeholder="sipil, jalan" />
+            </label>
+            <label>Bidang pendidikan
+              <input type="text" id="ind-edu-fields" placeholder="sipil, struktur" />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>Jenjang
+              <select id="ind-edu-level">
+                <option value="diploma">D3 / Diploma</option>
+                <option value="bachelor" selected>S1 / Sarjana</option>
+                <option value="master">S2 / Magister</option>
+                <option value="doctorate">S3 / Doktor</option>
+              </select>
+            </label>
+            <label>Thn pengalaman relevan
+              <input type="number" id="ind-rel-years" min="0" value="8" />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>Harta awal (LHKPN)
+              <input type="text" id="ind-w-before" placeholder="2.000.000.000" />
+            </label>
+            <label>Harta akhir (LHKPN)
+              <input type="text" id="ind-w-after" placeholder="3.200.000.000" />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>Surat berharga (opsional)
+              <input type="text" id="ind-sec" placeholder="0" />
+            </label>
+            <label>Rentang tahun
+              <input type="number" id="ind-years" min="1" value="2" />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>Relasi ke vendor aktif
+              <select id="ind-conflict">
+                <option value="none" selected>Tidak ada / belum dicek</option>
+                <option value="indirect">Tidak langsung (2-hop)</option>
+                <option value="direct">Langsung (1-hop / keluarga)</option>
+              </select>
+            </label>
+            <label>Rekam jejak hukum
+              <select id="ind-bg">
+                <option value="none" selected>Belum ada catatan</option>
+                <option value="sanction">Sanksi etik / audit</option>
+                <option value="conviction">Vonis inkrah (Putusan MA)</option>
+              </select>
+            </label>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" type="submit">Hitung screening</button>
+            <button class="btn btn-ghost" id="btn-demo-individual" type="button">Isi contoh fiktif</button>
+          </div>
+        </form>
+
+        <hr class="rail-divider" />
+        <h3>Atau unggah CSV e-LHKPN massal</h3>
+        <label class="dropzone" id="lhkpn-dropzone" for="lhkpn-file">
+          <input type="file" id="lhkpn-file" accept=".csv" hidden />
+          <span class="dropzone-title">Pilih atau jatuhkan CSV LHKPN</span>
+          <span class="dropzone-sub">Data tetap di perangkat Anda, tidak pernah diunggah</span>
+        </label>
+
+        <div class="action-row">
+          <button class="btn btn-ghost" id="btn-demo-lhkpn" type="button">Muat demo CSV LHKPN</button>
+          <button class="btn btn-ghost" id="btn-clear-lhkpn" type="button">Bersihkan</button>
+        </div>
+      </section>
+
+      <section class="rail-block notice-box">
+        <h3>Prinsip penyaringan</h3>
+        <p>
+          Hasil perhitungan adalah <strong>indikator anomali statistik</strong> untuk verifikasi lanjutan, bukan bukti hukum pelanggaran. Ketiadaan bendera merah juga tidak menjamin kebersihan data.
+        </p>
+      </section>
+    </aside>
+
+    <!-- Right Canvas: Findings Ledger -->
+    <section class="canvas" id="main-canvas" aria-live="polite">
+      <!-- Dynamic output rendered by app.js -->
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>CivicMetric — Perangkat lunak statistik sumber terbuka (Lisensi MIT, AS IS)</span>
+    <span>Tanpa backend, tanpa database, tanpa pelacak pihak ketiga</span>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
